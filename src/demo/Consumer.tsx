@@ -1,0 +1,27 @@
+import {useState} from 'react'
+import {advance,initialOrder,labels,receive,stages} from './order'
+import './consumer.css'
+const money=(n:number)=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})
+export default function Consumer(){
+ const [eligible,setEligible]=useState('unknown')
+ const [quantity,setQuantity]=useState(1)
+ const [order,setOrder]=useState<typeof initialOrder|null>(null)
+ const [support,setSupport]=useState(false)
+ const [consent,setConsent]=useState(false)
+ const total=quantity*32.9+6.9
+ return <main className="dr-demo">
+ <header className="dr-header"><a href="/">← Conceito</a><strong>iFood <span>Drone</span></strong><span>DEMO</span></header>
+ <div className="dr-shell"><p className="dr-eyebrow">PROTÓTIPO INDEPENDENTE · DADOS SIMULADOS</p>
+ <h1>{order?'Acompanhe seu pedido':'Seu pedido, direto pelo ar.'}</h1>
+ <p className="dr-muted">Entrega direta do restaurante ao seu endereço. Nenhum pedido ou voo real.</p>
+ {!order?<><section className="dr-panel"><h2>1. Local de recebimento</h2><label htmlFor="address">Endereço fictício</label><select id="address" value={eligible} onChange={e=>{setEligible(e.target.value);setConsent(false)}}><option value="unknown">Selecione um cenário</option><option value="yes">Casa Jardim — área elegível simulada</option><option value="no">Edifício Centro — área indisponível</option></select><p role="status">{eligible==='yes'?'Entrega aérea disponível neste cenário.':eligible==='no'?'Este endereço não possui área de recebimento elegível. Escolha outro endereço para testar.':'Precisamos verificar a elegibilidade antes de continuar.'}</p></section>
+ <section className="dr-panel"><p className="dr-eyebrow">RESTAURANTE FICTÍCIO</p><h2>Casa do Sabor</h2><div className="dr-food"><span aria-hidden="true">🍔</span><div><strong>Combo artesanal</strong><p>Hambúrguer, batatas e bebida</p><strong>{money(32.9)}</strong></div></div><div className="dr-quantity"><button aria-label="Diminuir quantidade" disabled={quantity===1} onClick={()=>setQuantity(q=>q-1)}>−</button><output aria-live="polite">{quantity}</output><button aria-label="Aumentar quantidade" disabled={quantity===2} onClick={()=>setQuantity(q=>q+1)}>+</button></div><small>Limite de duas unidades neste cenário fictício.</small></section>
+ <section className="dr-panel"><h2>2. Entrega e pagamento</h2><div className="dr-option"><strong>Entrega direta por drone</strong><span>20–30 min · {money(6.9)}</span></div><p className="dr-muted">Prazo e preço ilustrativos. Recebimento somente após confirmação de segurança.</p><label className="dr-check"><input type="checkbox" checked={consent} disabled={eligible!=='yes'} onChange={e=>setConsent(e.target.checked)}/> Concordo com a modalidade e as instruções de recebimento.</label><div className="dr-total"><strong>Total simulado</strong><strong>{money(total)}</strong></div><button className="dr-primary" disabled={eligible!=='yes'||!consent} onClick={()=>setOrder({...initialOrder})}>Confirmar pedido simulado</button></section></>:<>
+ <section className="dr-panel" aria-live="polite"><p className="dr-eyebrow">PEDIDO DEMO-001</p><h2>{order.cancelled?'Pedido cancelado':order.fallback?'Alternativa terrestre aceita':order.incident?'Entrega interrompida':labels[order.stage]}</h2><p>{order.cancelled?'Reembolso simulado solicitado.':order.fallback?'A entrega aérea foi encerrada. A alternativa convencional é apenas uma simulação.':order.incident?'A operação está avaliando uma recuperação segura. Não se aproxime da aeronave.':order.stage==='awaiting_receipt'?'Neste cenário, a operação confirmou que a carga está disponível com segurança. Confirme somente após receber.':order.stage==='delivered'?'Obrigado! Seu pedido simulado foi concluído.':'Acompanhe as etapas do restaurante até você.'}</p>
+ <ol className="dr-timeline">{stages.map((s,i)=><li key={s} className={i<=stages.indexOf(order.stage)?'dr-complete':''} aria-current={s===order.stage?'step':undefined}>{labels[s]}</li>)}</ol>
+ {order.stage==='awaiting_receipt'&&!order.incident&&!order.cancelled&&!order.fallback&&<button className="dr-primary" onClick={()=>setOrder(receive(order))}>Confirmar que recebi o pedido</button>}
+ {order.incident&&!order.cancelled&&!order.fallback&&<div className="dr-recovery"><p>Alternativa convencional simulada: mesmo preço, novo prazo de 45–60 min.</p><button className="dr-primary" onClick={()=>setOrder({...order,fallback:true})}>Aceitar alternativa terrestre</button><button onClick={()=>setOrder({...order,cancelled:true})}>Cancelar e solicitar reembolso</button></div>}
+ <button className="dr-secondary" onClick={()=>setSupport(v=>!v)} aria-expanded={support}>Preciso de ajuda</button>{support&&<p>Suporte demonstrativo: informe o código DEMO-001. Nenhum atendimento real será iniciado.</p>}</section>
+ <section className="dr-panel dr-simulator"><h2>Controles do protótipo</h2><p>Eventos simulados da operação, não controles de voo.</p><button disabled={order.incident||order.cancelled||order.fallback||stages.indexOf(order.stage)>=stages.length-2} onClick={()=>setOrder(advance(order))}>Avançar evento operacional</button><button disabled={order.incident||order.cancelled||order.fallback||order.stage==='delivered'} onClick={()=>setOrder({...order,incident:true})}>Simular interrupção</button><button onClick={()=>{setOrder(null);setConsent(false);setSupport(false);setEligible('unknown');setQuantity(1)}}>Reiniciar demonstração</button></section></>}
+ <footer>Conceito independente, sem vínculo com o iFood. Valores, restaurantes e eventos fictícios.</footer></div></main>
+}
