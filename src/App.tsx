@@ -1,3 +1,4 @@
+import Consumer from './demo/Consumer'
 import './App.css'
 import './AppFooter.css'
 import ProblemSection from './sections/ProblemSection'
@@ -35,6 +36,7 @@ function HeroArtwork() {
 }
 
 function App() {
+  if (new URLSearchParams(window.location.search).get('demo') === 'consumer') return <Consumer />
   return (
     <>
       <main>
@@ -80,6 +82,7 @@ function App() {
             <a className="hero__primary" href="#como-funciona">
               Conheça como funciona <span aria-hidden="true">→</span>
             </a>
+            <a className="hero__primary" style={{marginLeft:8}} href="?demo=consumer">Testar protótipo <span aria-hidden="true">→</span></a>
           </div>
         </div>
         </section>
