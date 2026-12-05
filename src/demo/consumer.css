@@ -1,1 +1,25 @@
 .dr-demo{min-height:100vh;background:#f6f5f3;color:#252525;font-family:system-ui,sans-serif;line-height:1.5}.dr-demo *{box-sizing:border-box}.dr-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px max(20px,calc((100% - 640px)/2));background:white;border-bottom:1px solid #e6e3df}.dr-header a{color:#b51224;font-size:14px}.dr-header strong{color:#c81025;font-size:23px;white-space:nowrap}.dr-header strong span{font-weight:500}.dr-header>span{font-size:11px;font-weight:700;color:#555}.dr-shell{max-width:640px;margin:auto;padding:28px 20px}.dr-demo h1{font-size:clamp(28px,5vw,40px);line-height:1.12;margin:12px 0}.dr-demo h2{font-size:20px;margin:0 0 16px}.dr-demo p{margin:8px 0 16px}.dr-eyebrow{font-size:11px;font-weight:750;letter-spacing:.08em;color:#a91626}.dr-muted,.dr-demo small{color:#595959}.dr-panel{background:white;border:1px solid #e5e2df;border-radius:18px;padding:22px;margin:18px 0}.dr-demo button,.dr-demo select{font:inherit;min-height:44px;border:1px solid #ccc;border-radius:10px;background:white;color:#252525;padding:10px 14px;cursor:pointer}.dr-demo button:disabled{opacity:.5;cursor:not-allowed}.dr-demo button:focus-visible,.dr-demo a:focus-visible,.dr-demo select:focus-visible,.dr-demo input:focus-visible{outline:3px solid #1464b4;outline-offset:3px}.dr-demo select{display:block;width:100%;margin-top:8px}.dr-food{display:flex;gap:16px;align-items:center}.dr-food>span{font-size:48px;background:#f8eee4;border-radius:14px;padding:12px}.dr-food p{font-size:14px;color:#595959}.dr-quantity{display:flex;align-items:center;gap:18px;margin:18px 0}.dr-option{display:flex;flex-direction:column;gap:5px;border:1px solid #d42035;background:#fff5f5;border-radius:12px;padding:16px}.dr-check{display:flex;align-items:center;gap:12px;min-height:48px}.dr-check input{width:20px;height:20px;flex-shrink:0;accent-color:#c81025}.dr-total{display:flex;justify-content:space-between;border-top:1px solid #ddd;padding:18px 0}.dr-demo .dr-primary{background:#c81025;color:white;border-color:#c81025;width:100%;font-weight:700}.dr-demo .dr-secondary{width:100%;margin-top:12px}.dr-timeline{padding-left:24px;color:#595959}.dr-timeline li{padding:8px 0}.dr-timeline .dr-complete{color:#176b42;font-weight:600}.dr-timeline [aria-current]{color:#a91626}.dr-simulator{border-style:dashed}.dr-simulator button,.dr-recovery button{display:block;width:100%;margin-top:10px}.dr-demo footer{font-size:12px;color:#595959;padding:16px 0}@media(max-width:400px){.dr-panel{padding:16px}.dr-shell{padding:20px 12px}.dr-header{padding:14px 12px}}
+/* Consumer experience v0.2 — scoped visual foundations */
+.dr-demo{--dr-brand:#c81025;--dr-ink:#242424;--dr-muted:#595959;--dr-border:#e6e3df;--dr-surface:#fff;--dr-radius:20px;background:#f7f7f7}
+.dr-header{position:sticky;top:0;z-index:5;box-shadow:0 2px 12px #00000008}
+.dr-shell{max-width:600px;padding-bottom:48px}
+.dr-demo h1{letter-spacing:-.045em;font-weight:800}
+.dr-demo h2{letter-spacing:-.025em;font-weight:750}
+.dr-panel{border-radius:var(--dr-radius);box-shadow:0 4px 20px #22222206;padding:24px}
+.dr-demo .dr-primary{min-height:52px;border-radius:12px}
+.dr-demo button:not(:disabled):hover{filter:brightness(.95)}
+.dr-demo button:disabled{opacity:1;background:#e8e8e8;color:#626262;border-color:#ddd}
+.dr-option{padding:18px;border-radius:14px}
+.dr-total{font-size:18px;align-items:center}
+.dr-total strong:last-child{font-variant-numeric:tabular-nums;font-size:24px}
+.dr-timeline{list-style:none;padding:0;margin:24px 0}
+.dr-timeline li{position:relative;padding:12px 12px 12px 38px;border-left:2px solid #ddd;margin-left:12px}
+.dr-timeline li:before{content:'';position:absolute;left:-8px;top:18px;width:14px;height:14px;border:2px solid #aaa;border-radius:50%;background:white}
+.dr-timeline li.dr-complete:before{background:#176b42;border-color:#176b42}
+.dr-timeline li[aria-current]{background:#fff1f2;border-radius:0 10px 10px 0}
+.dr-timeline li[aria-current]:before{background:var(--dr-brand);border-color:var(--dr-brand)}
+.dr-simulator{background:#fafafa;box-shadow:none}
+.dr-simulator h2{font-size:16px}
+.dr-recovery{background:#fff5e5;padding:16px;border-radius:12px}
+@media(max-width:400px){.dr-panel{padding:16px}.dr-header strong{font-size:19px}.dr-header{gap:8px}}
+@media(prefers-reduced-motion:reduce){.dr-demo *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
