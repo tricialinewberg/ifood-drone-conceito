@@ -13,9 +13,12 @@ Existing React/TypeScript/Vite landing page communicates urban barriers, benefit
 
 ## Problem
 Urban barriers and difficult access can undermine delivery predictability and operational efficiency. Air transport may improve selected segments but adds coordination and safety constraints.
-HMW integrate air and ground delivery without increasing complexity for consumers, merchants or riders?
+HMW enable direct restaurant-to-consumer drone delivery without intermediate ground handoffs, while maintaining safety, accessibility, reliability and food quality?
 
 ## Research plan (not conducted)
-Recruit consumers, restaurant staff, riders and logistics/support professionals; aim for 3–5 per group initially, purposive sampling, consent and anonymization. Explore actual recent delivery failures, handoffs, trust, compensation, accessibility and recovery. Validate operational assumptions with qualified aviation specialists. Record contradictory evidence and revise hypotheses. No invented personas, interviews or metrics.
+Recruit consumers, restaurant staff, riders (to understand workforce impacts) and logistics/support professionals; aim for 3–5 per group initially, purposive sampling, consent and anonymization. Explore actual recent delivery failures, handoffs, trust, compensation, accessibility and recovery. Validate operational assumptions with qualified aviation specialists. Record contradictory evidence and revise hypotheses. No invented personas, interviews or metrics.
 ## Open questions
 Eligibility, packaging, handoff capacity, cost, weather constraints, food quality, rider earnings, refund policy, data access and regulatory permissions. No actual flights or real orders in prototype.
+
+## Corrected concept direction — owner decision
+Existing multimodal services are market benchmarks, not the proposed architecture. The proposed service collects a prepared order at a restaurant station and transports it directly to an eligible consumer receiving location. No intermediate hubs or ground courier in the drone journey. Safe receiving mechanism, station design, payload, range, supervision, permissions and return logistics remain unvalidated. Ground delivery may be offered as a separate fallback, not a required leg. Investigate accessibility, workforce impacts and failed delivery recovery. Do not assume residential landing or unattended release is authorized.
