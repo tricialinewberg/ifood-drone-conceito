@@ -1,27 +1,159 @@
-import {useState} from 'react'
-import {advance,initialOrder,labels,receive,stages} from './order'
+import { useRef, useState } from 'react'
+import { ArrowLeft, ChevronRight, Clock3, MapPin, Drone, ShoppingBag, Store, Truck } from 'lucide-react'
+import { DetailDialog, NextButton, Stepper, Summary } from './components'
+import Tracking from './Tracking'
+import { addresses, changeCart, deliveries, maxItems, menu, money, startOrder, totals } from './order'
+import type { Address, Cart, Modality, Order, Product } from './order'
 import './consumer.css'
-const money=(n:number)=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})
-export default function Consumer(){
- const [eligible,setEligible]=useState('unknown')
- const [quantity,setQuantity]=useState(1)
- const [order,setOrder]=useState<typeof initialOrder|null>(null)
- const [support,setSupport]=useState(false)
- const [consent,setConsent]=useState(false)
- const total=quantity*32.9+6.9
- return <main className="dr-demo">
- <header className="dr-header"><a href="/">← Conceito</a><strong>iFood <span>Drone</span></strong><span>DEMO</span></header>
- <div className="dr-shell"><p className="dr-eyebrow">PROTÓTIPO INDEPENDENTE · DADOS SIMULADOS</p>
- <h1>{order?'Acompanhe seu pedido':'Seu pedido, direto pelo ar.'}</h1>
- <p className="dr-muted">Entrega direta do restaurante ao seu endereço. Nenhum pedido ou voo real.</p>
- {!order?<><section className="dr-panel"><h2>1. Local de recebimento</h2><label htmlFor="address">Endereço fictício</label><select id="address" value={eligible} onChange={e=>{setEligible(e.target.value);setConsent(false)}}><option value="unknown">Selecione um cenário</option><option value="yes">Casa Jardim — área elegível simulada</option><option value="no">Edifício Centro — área indisponível</option></select><p role="status">{eligible==='yes'?'Entrega aérea disponível neste cenário.':eligible==='no'?'Este endereço não possui área de recebimento elegível. Escolha outro endereço para testar.':'Precisamos verificar a elegibilidade antes de continuar.'}</p></section>
- <section className="dr-panel"><p className="dr-eyebrow">RESTAURANTE FICTÍCIO</p><h2>Casa do Sabor</h2><div className="dr-food"><span aria-hidden="true">🍔</span><div><strong>Combo artesanal</strong><p>Hambúrguer, batatas e bebida</p><strong>{money(32.9)}</strong></div></div><div className="dr-quantity"><button aria-label="Diminuir quantidade" disabled={quantity===1} onClick={()=>setQuantity(q=>q-1)}>−</button><output aria-live="polite">{quantity}</output><button aria-label="Aumentar quantidade" disabled={quantity===2} onClick={()=>setQuantity(q=>q+1)}>+</button></div><small>Limite de duas unidades neste cenário fictício.</small></section>
- <section className="dr-panel"><h2>2. Entrega e pagamento</h2><div className="dr-option"><strong>Entrega direta por drone</strong><span>20–30 min · {money(6.9)}</span></div><p className="dr-muted">Prazo e preço ilustrativos. Recebimento somente após confirmação de segurança.</p><label className="dr-check"><input type="checkbox" checked={consent} disabled={eligible!=='yes'} onChange={e=>setConsent(e.target.checked)}/> Concordo com a modalidade e as instruções de recebimento.</label><div className="dr-total"><strong>Total simulado</strong><strong>{money(total)}</strong></div><button className="dr-primary" disabled={eligible!=='yes'||!consent} onClick={()=>setOrder({...initialOrder})}>Confirmar pedido simulado</button></section></>:<>
- <section className="dr-panel" aria-live="polite"><p className="dr-eyebrow">PEDIDO DEMO-001</p><h2>{order.cancelled?'Pedido cancelado':order.fallback?'Alternativa terrestre aceita':order.incident?'Entrega interrompida':labels[order.stage]}</h2><p>{order.cancelled?'Reembolso simulado solicitado.':order.fallback?'A entrega aérea foi encerrada. A alternativa convencional é apenas uma simulação.':order.incident?'A operação está avaliando uma recuperação segura. Não se aproxime da aeronave.':order.stage==='awaiting_receipt'?'Neste cenário, a operação confirmou que a carga está disponível com segurança. Confirme somente após receber.':order.stage==='delivered'?'Obrigado! Seu pedido simulado foi concluído.':'Acompanhe as etapas do restaurante até você.'}</p>
- <ol className="dr-timeline">{stages.map((s,i)=><li key={s} className={i<=stages.indexOf(order.stage)?'dr-complete':''} aria-current={s===order.stage?'step':undefined}>{labels[s]}</li>)}</ol>
- {order.stage==='awaiting_receipt'&&!order.incident&&!order.cancelled&&!order.fallback&&<button className="dr-primary" onClick={()=>setOrder(receive(order))}>Confirmar que recebi o pedido</button>}
- {order.incident&&!order.cancelled&&!order.fallback&&<div className="dr-recovery"><p>Alternativa convencional simulada: mesmo preço, novo prazo de 45–60 min.</p><button className="dr-primary" onClick={()=>setOrder({...order,fallback:true})}>Aceitar alternativa terrestre</button><button onClick={()=>setOrder({...order,cancelled:true})}>Cancelar e solicitar reembolso</button></div>}
- <button className="dr-secondary" onClick={()=>setSupport(v=>!v)} aria-expanded={support}>Preciso de ajuda</button>{support&&<p>Suporte demonstrativo: informe o código DEMO-001. Nenhum atendimento real será iniciado.</p>}</section>
- <section className="dr-panel dr-simulator"><h2>Controles do protótipo</h2><p>Eventos simulados da operação, não controles de voo.</p><button disabled={order.incident||order.cancelled||order.fallback||stages.indexOf(order.stage)>=stages.length-2} onClick={()=>setOrder(advance(order))}>Avançar evento operacional</button><button disabled={order.incident||order.cancelled||order.fallback||order.stage==='delivered'} onClick={()=>setOrder({...order,incident:true})}>Simular interrupção</button><button onClick={()=>{setOrder(null);setConsent(false);setSupport(false);setEligible('unknown');setQuantity(1)}}>Reiniciar demonstração</button></section></>}
- <footer>Conceito independente, sem vínculo com o iFood. Valores, restaurantes e eventos fictícios.</footer></div></main>
+
+type Screen = 'menu' | 'cart' | 'checkout' | 'tracking'
+const screenNames = { menu: 'Cardápio', cart: 'Sua sacola', checkout: 'Finalizar pedido', tracking: 'Acompanhar pedido' }
+
+export default function Consumer() {
+  const [screen, setScreen] = useState<Screen>('menu')
+  const [address, setAddress] = useState<Address | ''>('')
+  const [cart, setCart] = useState<Cart>({})
+  const [detail, setDetail] = useState<Product | null>(null)
+  const [modality, setModality] = useState<Modality>('drone')
+  const [consent, setConsent] = useState(false)
+  const [order, setOrder] = useState<Order | null>(null)
+  const detailTrigger = useRef<HTMLButtonElement>(null)
+  const heading = useRef<HTMLHeadingElement>(null)
+  const selected = address ? addresses[address] : null
+  const { items, subtotal } = totals(cart, modality)
+  const full = items >= maxItems
+
+  function navigate(next: Screen) {
+    setScreen(next)
+    requestAnimationFrame(() => heading.current?.focus())
+  }
+
+  function closeDetail() {
+    setDetail(null)
+    requestAnimationFrame(() => detailTrigger.current?.focus())
+  }
+
+  function selectAddress(value: Address | '') {
+    setAddress(value)
+    setModality(value && !addresses[value].eligible ? 'ground' : 'drone')
+    setConsent(false)
+  }
+
+  function confirm() {
+    const next = startOrder(address, cart, modality, consent)
+    if (next) {
+      setOrder(next)
+      navigate('tracking')
+    }
+  }
+
+  function reset() {
+    setCart({})
+    setOrder(null)
+    selectAddress('')
+    navigate('menu')
+  }
+
+  const addressField = <div className="dr-address">
+    <MapPin aria-hidden="true" />
+    <div><label htmlFor="dr-address">Local de recebimento</label>
+      <select id="dr-address" value={address} onChange={event => selectAddress(event.target.value as Address | '')}>
+        <option value="">Selecione um endereço</option>
+        {Object.entries(addresses).map(([key, place]) => <option value={key} key={key}>{place.name}</option>)}
+      </select>
+      {selected && <p className="dr-address-selected">{selected.address}</p>}
+      <p role="status">{selected?.eligible ? 'Entrega por drone disponível.' : selected
+        ? 'Entrega por drone indisponível. Você pode escolher a entrega convencional.'
+        : 'Selecione um endereço para consultar as modalidades disponíveis.'}</p>
+    </div>
+  </div>
+
+  return <div className="dr-demo">
+    <header className="dr-header"><div className="dr-wrap dr-header-inner">
+      <a href="/" className="dr-back"><ArrowLeft /> <span>Conceito</span></a>
+      <div className="dr-brand"><img src="/images/ifood-logo-white.png" alt="iFood" /> <span>Drone</span></div>
+      <span className="dr-demo-label">Simulação</span>
+    </div></header>
+    <main className="dr-wrap dr-main">
+      {screen !== 'menu' && screen !== 'tracking' && <button className="dr-back dr-return" onClick={() => navigate(screen === 'cart' ? 'menu' : 'cart')}><ArrowLeft /> {screen === 'cart' ? 'Cardápio' : 'Sacola'}</button>}
+      {screen === 'menu' ? <>
+        <section className="dr-hero">
+          <div className="dr-hero-copy">
+            <p className="dr-kicker"><Store /> Hamburgueria artesanal</p>
+            <h1 tabIndex={-1} ref={heading}>Casa do Sabor</h1>
+            <p>Da cozinha até você, direto pelo ar.</p>
+            <div className="dr-hero-detail"><Clock3 /> Estimativa aérea de 20–30 min</div>
+          </div>
+        </section>
+        {addressField}
+        <div className="dr-menu-heading"><div><h2>Cardápio</h2><p>Escolha até {maxItems} itens neste pedido simulado.</p></div>
+          <button className="dr-bag" onClick={() => navigate('cart')}><ShoppingBag /> Sacola <span>{items}</span></button>
+        </div>
+        <div className="dr-menu-grid">{menu.map(product => <article className="dr-product" key={product.id}>
+          <button className="dr-product-photo" aria-label={`Ver detalhes de ${product.name}`} onClick={event => { detailTrigger.current = event.currentTarget; setDetail(product) }}>
+            <img src={`/images/menu/${product.image}`} alt="" />
+          </button>
+          <div className="dr-product-copy">
+            <p className="dr-category">{product.category}</p>
+            <h3>{product.name}</h3><p>{product.description}</p>
+            <div className="dr-product-actions"><strong>{money(product.price)}</strong>
+              <Stepper name={product.name} quantity={cart[product.id] ?? 0} full={full} change={delta => setCart(previous => changeCart(previous, product.id, delta))} />
+            </div>
+          </div>
+        </article>)}</div>
+        <div className="dr-cart-bar"><p role="status">{items ? `${items} de ${maxItems} itens na sacola` : 'Sua sacola está vazia'}</p>
+          {!!items && <NextButton onClick={() => navigate('cart')}>Ver sacola · {money(subtotal)}</NextButton>}
+        </div>
+      </> : <h1 className="dr-page-title" tabIndex={-1} ref={heading}>{screenNames[screen]}</h1>}
+
+      {screen === 'cart' && <div className="dr-split">
+        <section className="dr-panel"><h2>Itens da Casa do Sabor</h2>
+          {!items && <p>Sua sacola está vazia. Escolha seus itens no cardápio.</p>}
+          {menu.filter(product => cart[product.id]).map(product => <div className="dr-cart-item" key={product.id}>
+            <img src={`/images/menu/${product.image}`} alt="" />
+            <div><strong>{product.name}</strong><p>{money(product.price)} por unidade</p></div>
+            <Stepper name={product.name} quantity={cart[product.id] ?? 0} full={full} change={delta => { setCart(previous => changeCart(previous, product.id, delta)); setConsent(false) }} />
+          </div>)}
+        </section>
+        <Summary cart={cart} modality={modality}>
+          <NextButton disabled={!items} onClick={() => { setConsent(false); navigate('checkout') }}>Ir para checkout</NextButton>
+        </Summary>
+      </div>}
+
+      {screen === 'checkout' && <div className="dr-split">
+        <div className="dr-checkout">{addressField}
+          <fieldset className="dr-panel dr-options"><legend>Modalidade de entrega</legend>
+            {(Object.keys(deliveries) as Modality[]).map(key => {
+              const delivery = deliveries[key]
+              const Icon = key === 'drone' ? Drone : Truck
+              const disabled = !selected || (key === 'drone' && !selected.eligible)
+              return <label className="dr-option" key={key}>
+                <input type="radio" name="delivery" checked={modality === key && !disabled} disabled={disabled} onChange={() => { setModality(key); setConsent(false) }} />
+                <Icon /><span><strong>{delivery.name}</strong><small>{disabled ? 'Indisponível para a seleção atual' : `${delivery.eta} · ${money(delivery.fee)}`}</small></span>
+              </label>
+            })}
+          </fieldset>
+          <section className="dr-panel"><h2>Pagamento simulado</h2><p>Nenhum valor será cobrado.</p>
+            <label className="dr-check"><input type="checkbox" disabled={!selected} checked={consent} onChange={event => setConsent(event.target.checked)} />
+              <span>Concordo com o valor, o prazo e a modalidade selecionada.{modality === 'drone' && ' Vou aguardar a liberação segura antes de retirar o pedido.'}</span>
+            </label>
+          </section>
+        </div>
+        <Summary cart={cart} modality={modality}>
+          <NextButton disabled={!startOrder(address, cart, modality, consent)} onClick={confirm}>Confirmar pedido simulado</NextButton>
+        </Summary>
+      </div>}
+
+      {screen === 'tracking' && order && selected && <Tracking order={order} setOrder={setOrder} reset={reset} address={selected.address} cart={cart} />}
+    </main>
+    <footer className="dr-wrap dr-footer">Conceito independente, sem vínculo com o iFood. Restaurante, endereços, preços e eventos fictícios. Nenhum pedido, pagamento ou voo real.</footer>
+    {detail && <DetailDialog title={detail.name} close={closeDetail}>
+      <img className="dr-detail-photo" src={`/images/menu/${detail.image}`} alt="" />
+      <p>{detail.description}</p><p className="dr-muted">{detail.ingredients}</p><strong>{money(detail.price)}</strong>
+      <div className="dr-detail-action"><button className="dr-primary" disabled={full} onClick={() => {
+        setCart(previous => changeCart(previous, detail.id, 1)); closeDetail()
+      }}>Adicionar à sacola <ChevronRight /></button>
+      {full && <p>Você atingiu o limite de {maxItems} itens.</p>}</div>
+    </DetailDialog>}
+  </div>
 }

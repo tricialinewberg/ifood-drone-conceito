@@ -1,13 +1,77 @@
-export const stages = ['confirmed','preparing','ready_for_collection','collected','in_transit','awaiting_receipt','delivered'] as const
+export const stages = [
+  'confirmed', 'preparing', 'ready_for_collection', 'collected',
+  'in_transit', 'awaiting_receipt', 'delivered',
+] as const
+
 export type Stage = typeof stages[number]
-export const labels: Record<Stage,string> = {confirmed:'Pedido confirmado',preparing:'Em preparação',ready_for_collection:'Pronto para coleta',collected:'Pedido coletado',in_transit:'Em transporte aéreo',awaiting_receipt:'Disponível para recebimento seguro',delivered:'Pedido recebido'}
-export type Order = {stage:Stage; incident:boolean; cancelled:boolean; fallback:boolean}
-export const initialOrder: Order = {stage:'confirmed',incident:false,cancelled:false,fallback:false}
-export function advance(order:Order):Order {
- const index=stages.indexOf(order.stage)
- if(order.incident||order.cancelled||order.fallback||index>=stages.length-2) return order
- return {...order,stage:stages[index+1]}
+export type Modality = 'drone' | 'ground'
+export type Order = {
+  stage: Stage
+  modality: Modality
+  recovery: 'none' | 'interrupted' | 'cancelled' | 'refunded'
 }
-export function receive(order:Order):Order {
- return order.stage==='awaiting_receipt'&&!order.incident&&!order.cancelled&&!order.fallback?{...order,stage:'delivered'}:order
+
+export const deliveries = {
+  drone: { name: 'Entrega por drone', eta: '20–30 min', fee: 690 },
+  ground: { name: 'Entrega convencional', eta: '45–60 min', fee: 690 },
+} satisfies Record<Modality, { name: string; eta: string; fee: number }>
+
+export const addresses = {
+  jardim: { name: 'Casa Jardim', address: 'Rua dos Ipês, 120 · Jardim Aurora', eligible: true },
+  centro: { name: 'Edifício Centro', address: 'Av. Central, 480 · Centro', eligible: false },
+}
+export type Address = keyof typeof addresses
+
+export const menu = [
+  { id: 'burger', name: 'Burger da Casa', category: 'Hambúrguer', price: 3290, image: 'burger.jpg',
+    description: 'Hambúrguer grelhado, queijo, salada fresca e molho da casa no pão brioche.',
+    ingredients: 'Contém trigo, leite e ovos.' },
+  { id: 'fries', name: 'Batata crocante', category: 'Acompanhamento', price: 1490, image: 'fries.jpg',
+    description: 'Batatas douradas, crocantes por fora e macias por dentro, com sal.',
+    ingredients: 'Porção individual.' },
+  { id: 'lemonade', name: 'Limonada da Casa', category: 'Bebida', price: 890, image: 'lemonade.jpg',
+    description: 'Limonada cítrica servida gelada. Garrafa de 300 ml.',
+    ingredients: 'Contém limão, água e açúcar.' },
+] as const
+
+export type Product = typeof menu[number]
+export type Cart = Partial<Record<Product['id'], number>>
+export const maxItems = 2
+const currency = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
+export const money = (cents: number) => currency.format(cents / 100)
+
+export function totals(cart: Cart, modality: Modality) {
+  const items = menu.reduce((count, { id }) => count + (cart[id] ?? 0), 0)
+  const subtotal = menu.reduce((sum, { id, price }) => sum + price * (cart[id] ?? 0), 0)
+  const fee = items ? deliveries[modality].fee : 0
+  return { items, subtotal, fee, total: subtotal + fee }
+}
+
+export function changeCart(cart: Cart, id: Product['id'], delta: 1 | -1): Cart {
+  if (delta === 1 && totals(cart, 'drone').items >= maxItems) return cart
+  return { ...cart, [id]: Math.max(0, (cart[id] ?? 0) + delta) }
+}
+
+export function startOrder(address: Address | '', cart: Cart, modality: Modality, consent: boolean): Order | null {
+  const { items } = totals(cart, modality)
+  if (!address || !consent || items < 1 || items > maxItems || (modality === 'drone' && !addresses[address].eligible)) return null
+  return { stage: 'confirmed', modality, recovery: 'none' }
+}
+
+export type OrderEvent = 'advance' | 'interrupt' | 'fallback' | 'cancel' | 'refund' | 'receive'
+export function canFallback(order: Order) {
+  return order.recovery === 'interrupted' && stages.indexOf(order.stage) < stages.indexOf('collected')
+}
+
+export function updateOrder(order: Order, event: OrderEvent): Order {
+  if (event === 'refund' && order.recovery === 'cancelled') return { ...order, recovery: 'refunded' }
+  if (event === 'fallback' && canFallback(order)) return { ...order, modality: 'ground', recovery: 'none', stage: 'confirmed' }
+  if (event === 'cancel' && order.recovery === 'interrupted') return { ...order, recovery: 'cancelled' }
+  if (order.recovery !== 'none' || order.stage === 'delivered') return order
+  if (event === 'interrupt' && order.modality === 'drone') return { ...order, recovery: 'interrupted' }
+  if (event === 'receive' && order.stage === 'awaiting_receipt') return { ...order, stage: 'delivered' }
+  if (event === 'advance' && order.stage !== 'awaiting_receipt') {
+    return { ...order, stage: stages[stages.indexOf(order.stage) + 1] }
+  }
+  return order
 }
