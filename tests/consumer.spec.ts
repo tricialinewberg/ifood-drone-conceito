@@ -147,7 +147,7 @@ test('landing preserva hero, seções e disclaimer e abre o protótipo', async (
   await expect(page.locator('#como-funciona')).toBeVisible()
   await expect(page.locator('#beneficios')).toBeVisible()
   await expect(page.locator('.page-footer__disclaimer')).toContainText('não possui vínculo')
-  await page.getByRole('link', { name: 'Testar protótipo' }).click()
+  await page.locator('.site-header').getByRole('link', { name: 'Testar protótipo' }).click()
   await expect(page).toHaveURL(/\?demo=ecosystem$/)
   await expect(page.getByRole('heading', { name: 'Direct Drone Delivery' })).toBeVisible()
   await page.getByRole('link', { name: 'Iniciar experiência' }).click()
