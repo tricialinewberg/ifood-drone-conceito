@@ -70,8 +70,8 @@ function App() {
             <a href="#como-funciona">Como funciona</a>
             <a href="#beneficios">Benefícios</a>
           </nav>
-          <a className="site-header__back" href="https://www.ifood.com.br/">
-            Voltar ao iFood <span aria-hidden="true">→</span>
+          <a className="site-header__back" href="?demo=ecosystem">
+            Testar protótipo <span aria-hidden="true">→</span>
           </a>
         </header>
 
@@ -91,7 +91,6 @@ function App() {
             <a className="hero__primary" href="#como-funciona">
               Conheça como funciona <span aria-hidden="true">→</span>
             </a>
-            <a className="hero__primary" href="?demo=ecosystem">Testar protótipo <span aria-hidden="true">→</span></a>
           </div>
         </div>
         </section>
@@ -112,8 +111,8 @@ function App() {
             <a href="#como-funciona">Como funciona</a>
             <a href="#beneficios">Benefícios</a>
           </nav>
-          <a className="page-footer__back" href="https://www.ifood.com.br/">
-            Voltar ao iFood <span aria-hidden="true">→</span>
+          <a className="page-footer__back" href="?demo=ecosystem">
+            Testar protótipo <span aria-hidden="true">→</span>
           </a>
         </div>
         <SiteWatermark tone="brand" />
