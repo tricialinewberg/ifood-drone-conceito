@@ -5,7 +5,7 @@ import './ecosystem.css'
 const links = [
   ['ecosystem', 'Ecossistema', 'Ecosystem', Grid2X2], ['consumer', 'Consumidor', 'Consumer', ShoppingBag],
   ['restaurant', 'Restaurante', 'Restaurant', Store], ['operations', 'Operação', 'Operations', Drone],
-  ['design', 'Design System', 'Design System', Grid2X2], ['case', 'Case Study', 'Case Study', BookOpen],
+  ['design', 'Biblioteca web', 'Web library', Grid2X2], ['case', 'Case Study', 'Case Study', BookOpen],
 ] as const
 
 export function Navigation({ active }: { active: string }) {
