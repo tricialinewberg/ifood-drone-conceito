@@ -77,14 +77,14 @@ function App() {
 
         <div className="hero__copy">
           <h1 id="hero-title">
-            Tem lugares<br />
-            que parecem perto.<br />
-            Agora, eles podem<br />
+            Tem lugares{' '}<br />
+            que parecem perto.{' '}<br />
+            Agora, eles podem{' '}<br />
             estar <span>ainda mais perto.</span>
           </h1>
           <p>
-            Conheça o <strong>iFood Drone</strong>, uma nova modalidade<br className="desktop-break" />
-            de entrega que conecta restaurantes e pessoas,<br className="desktop-break" />
+            Conheça o <strong>iFood Drone</strong>, uma nova modalidade{' '}<br className="desktop-break" />
+            de entrega que conecta restaurantes e pessoas,{' '}<br className="desktop-break" />
             superando barreiras da cidade.
           </p>
           <div className="hero__actions">
