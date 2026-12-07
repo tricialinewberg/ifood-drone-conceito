@@ -157,8 +157,17 @@ for (const width of [320, 375, 390, 768, 1024, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 })
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto(demo)
+    await expect(page.getByRole('heading', { name: 'Casa do Sabor' })).toBeVisible()
     async function capture(name: string) {
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+      await page.evaluate(() => document.fonts.ready)
+      await expect.poll(() => page.evaluate(() => {
+        const width = document.documentElement.scrollWidth
+        const overflow = [...document.querySelectorAll('body *')].flatMap(element => {
+          const bounds = element.getBoundingClientRect()
+          return bounds.right > window.innerWidth + 1 ? [element.getAttribute('class') || element.tagName] : []
+        })
+        return { width, overflow }
+      }), { message: `${name} must fit at ${width}px` }).toEqual({ width, overflow: [] })
       await checkAccessibility(page)
       const path = info.outputPath(`${name}-${width}.png`)
       await page.screenshot({ path, fullPage: true })
