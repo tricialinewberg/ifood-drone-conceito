@@ -9,4 +9,3 @@ export const issueLabels: Record<Incident, [string, string]> = {
   unconfirmed: ['Recebimento não confirmado', 'Receipt unconfirmed'],
 }
 export const issueSeverity = (issue: Incident) => ['weather', 'area', 'station'].includes(issue) ? 'high' : 'moderate'
-

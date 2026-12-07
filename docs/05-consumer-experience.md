@@ -14,14 +14,14 @@ Protótipo independente de portfólio. A Casa do Sabor, os endereços, os preço
 
 | Arquivo | Responsabilidade |
 | --- | --- |
-| `src/demo/Consumer.tsx` | Estado da sessão, endereço, cardápio, sacola, checkout e navegação entre etapas |
+| `src/demo/Consumer.tsx` | Estado da navegação, endereço, cardápio, sacola, checkout e navegação entre etapas |
 | `src/demo/components.tsx` | Diálogo de detalhes, quantidade, resumo financeiro e ação de próxima etapa |
 | `src/demo/Tracking.tsx` | Mapa, previsão, histórico, recebimento, recuperação, avaliação, suporte e painel de simulação |
 | `src/demo/order.ts` | Cenários, catálogo, valores em centavos, validação do pedido e transições puras |
 | `src/demo/consumer.css` | Tokens de cor, superfície, raio, espaçamento e sombra com escopo em `.dr-demo` |
 | `tests/consumer.spec.ts` | Regras de domínio, fluxos com Chromium, regressão da landing, axe e capturas |
 
-A integração usa a rota existente `/?demo=consumer`. A landing e suas seções seguem com os arquivos originais. O painel de simulação fica recolhido em uma região separada do acompanhamento.
+A integração usa a rota existente `/?demo=consumer`. A landing e suas seções seguem com os arquivos originais. O painel de simulação fica recolhido e usa a mesma máquina de estados dos portais. Pedidos confirmados são persistidos e sincronizados. Consulte a [arquitetura integrada](09-technical-architecture.md).
 
 ## Regras de negócio
 
@@ -45,11 +45,11 @@ A iconografia usa [Lucide](https://lucide.dev/license). A autoria das fotos de h
 
 ## Evidências e verificação
 
-A rodada final no Codex Cloud usou Node.js 24.22.3 e Chromium 156.0.8078.79. Build e lint passaram, assim como os 13 testes Playwright. A suíte verificou elegibilidade, limite e valores da sacola, consentimento, confirmação, transições válidas e inválidas, recuperação pré e pós-coleta, cancelamento, reembolso, recebimento seguro, avaliação, suporte, reinicialização e navegação a partir da landing.
+A rodada da versão inicial do Consumer no Codex Cloud usou Node.js 24.22.3 e Chromium 156.0.8078.79. Build e lint passaram, assim como os 13 testes Playwright. A suíte verificou elegibilidade, limite e valores da sacola, consentimento, confirmação, transições válidas e inválidas, recuperação pré e pós-coleta, cancelamento, reembolso, recebimento seguro, avaliação, suporte, reinicialização e navegação a partir da landing.
 
 O axe-core não encontrou violações nas regras executadas nas 18 combinações de tela e largura, nem nos estados verificados de diálogo, interrupção pré-coleta e avaliação enviada. Não houve rolagem horizontal nas 18 combinações. A inspeção visual levou à exibição do endereço completo abaixo do seletor em telas estreitas. O teste com Escape orientou a correção do retorno de foco no diálogo.
 
-As pranchas reúnem, da esquerda para a direita, as capturas de 320, 375, 390, 768, 1024 e 1440 px.
+Para a rodada integrada, consulte [Quality Assurance](11-quality-assurance.md). As pranchas a seguir registram a versão inicial e reúnem, da esquerda para a direita, as capturas de 320, 375, 390, 768, 1024 e 1440 px.
 
 - [Cardápio](evidence/cardapio.webp)
 - [Checkout](evidence/checkout.webp)
@@ -57,6 +57,6 @@ As pranchas reúnem, da esquerda para a direita, as capturas de 320, 375, 390, 7
 
 ## Limitações e pendências
 
-O modelo mantém o estado em memória. Elegibilidade e capacidade são fixas nos cenários. As confirmações de prontidão e segurança são eventos fictícios. Não há revalidação por serviço externo, eventos versionados, persistência, cálculo de prazo por geolocalização, pagamento, suporte conectado, portais de restaurante/operação ou interface de controle de aeronaves.
+A sacola anterior à confirmação fica em memória. Elegibilidade, capacidade e confirmações de segurança usam cenários fictícios. O pedido confirmado tem histórico versionado e seus eventos são compartilhados com os portais via armazenamento local. Geolocalização, pagamentos, suporte externo e controle de aeronaves estão fora do protótipo.
 
 As verificações automatizadas cobrem critérios detectáveis pelo axe e interações específicas de teclado. A validação de acessibilidade ainda requer leitores de tela, outros motores de navegador e avaliação manual mais ampla. Segurança operacional, critérios reais de elegibilidade, política comercial, compreensão da experiência e efeitos na força de trabalho permanecem hipóteses para pesquisa e validação.
