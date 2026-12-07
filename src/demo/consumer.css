@@ -1,11 +1,11 @@
 .dr-demo {
-  --dr-brand: #c81025;
+  --dr-brand: var(--color-brand-dark, #c81020);
   --dr-red: #a60e22;
-  --dr-ink: #252027;
-  --dr-muted: #615862;
-  --dr-line: #e8e0e4;
+  --dr-ink: var(--color-text, #201d1d);
+  --dr-muted: var(--color-text-muted, #625c59);
+  --dr-line: var(--color-border, #e8e3df);
   --dr-surface: #fff;
-  --dr-soft: #fbf7f8;
+  --dr-soft: var(--color-background, #fffdfb);
   --dr-tint: #fff0f1;
   --dr-radius: 1.25rem;
   --dr-gap: 1rem;
@@ -160,3 +160,10 @@
 @media (prefers-reduced-motion: reduce) {
   .dr-demo *, .dr-demo *::before, .dr-demo *::after { scroll-behavior: auto; transition: none; animation: none; }
 }
+
+/* Landing-aligned actions and type; preserve image and input geometry. */
+.dr-demo{font-family:var(--font-family-sans,Inter,'Helvetica Neue',Arial,sans-serif)}
+.dr-demo :where(h1,h2,h3){font-family:var(--font-family-display,var(--font-family-sans));font-weight:750;letter-spacing:-.035em}
+.dr-demo button:not(.dr-product-photo),.dr-demo .dr-primary,.dr-demo .dr-icon-button{border-radius:999px}
+.dr-demo .dr-primary{font-weight:700}
+.dr-hero h1{font-size:clamp(2rem,5vw,4rem);letter-spacing:-.045em}
