@@ -91,7 +91,7 @@ function App() {
             <a className="hero__primary" href="#como-funciona">
               Conheça como funciona <span aria-hidden="true">→</span>
             </a>
-            <a className="hero__primary" style={{marginLeft:8}} href="?demo=consumer">Testar protótipo <span aria-hidden="true">→</span></a>
+            <a className="hero__primary" href="?demo=ecosystem">Testar protótipo <span aria-hidden="true">→</span></a>
           </div>
         </div>
         </section>
