@@ -1,4 +1,4 @@
-import Consumer from './demo/Consumer'
+import { lazy, Suspense } from 'react'
 import './App.css'
 import './AppFooter.css'
 import ProblemSection from './sections/ProblemSection'
@@ -7,6 +7,11 @@ import HowItWorksSection from './sections/HowItWorksSection'
 import EditorialBenefitsSection from './sections/EditorialBenefitsSection'
 import ClosingSection from './sections/ClosingSection'
 import SiteWatermark from './SiteWatermark'
+
+const Consumer = lazy(() => import('./demo/Consumer'))
+const Ecosystem = lazy(() => import('./ecosystem/Ecosystem'))
+
+const loading = <main role="status">Carregando… / Loading…</main>
 
 function HeroArtwork() {
   return (
@@ -36,7 +41,11 @@ function HeroArtwork() {
 }
 
 function App() {
-  if (new URLSearchParams(window.location.search).get('demo') === 'consumer') return <Consumer />
+  const route = new URLSearchParams(window.location.search).get('demo')
+  if (route === 'consumer') return <Suspense fallback={loading}><Consumer /></Suspense>
+  if (route && ['ecosystem', 'restaurant', 'operations', 'design', 'case'].includes(route)) {
+    return <Suspense fallback={loading}><Ecosystem route={route} /></Suspense>
+  }
   return (
     <>
       <main>
@@ -111,7 +120,7 @@ function App() {
         <p className="page-footer__disclaimer">
           Este projeto apresenta uma proposta fictícia de experiência de entrega por drones, desenvolvida de forma independente para fins de estudo e portfólio em UX/UI e Product Design. Não é um produto ou serviço real do iFood e não possui vínculo, parceria, autorização, patrocínio ou endosso da empresa. A marca e os elementos de identidade visual pertencem aos seus respectivos titulares.
         </p>
-        <p className="page-footer__copyright">© iFood Drone</p>
+        <p className="page-footer__copyright">© iFood Drone · <a href="?demo=ecosystem" style={{ color: 'inherit' }}>Explorar ecossistema</a></p>
       </footer>
     </>
   )

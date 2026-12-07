@@ -152,7 +152,7 @@ test('landing preserva hero, seções e disclaimer e abre o protótipo', async (
   await expect(page.getByRole('heading', { name: 'Casa do Sabor' })).toBeVisible()
 })
 
-for (const width of [320, 375, 390, 768, 1024, 1440]) {
+for (const width of [320, 375, 390, 768, 1024, 1440, 1920]) {
   test(`responsividade, axe e capturas em ${width} px`, async ({ page }, info) => {
     await page.setViewportSize({ width, height: 900 })
     await page.emulateMedia({ reducedMotion: 'reduce' })

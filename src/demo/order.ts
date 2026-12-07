@@ -8,7 +8,8 @@ export type Modality = 'drone' | 'ground'
 export type Order = {
   stage: Stage
   modality: Modality
-  recovery: 'none' | 'interrupted' | 'cancelled' | 'refunded'
+  recovery: 'none' | 'interrupted' | 'cancelled'
+  financial: 'simulated' | 'refund_pending' | 'refunded'
 }
 
 export const deliveries = {
@@ -37,8 +38,8 @@ export const menu = [
 export type Product = typeof menu[number]
 export type Cart = Partial<Record<Product['id'], number>>
 export const maxItems = 2
-const currency = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
-export const money = (cents: number) => currency.format(cents / 100)
+export const money = (cents: number, locale = 'pt-BR') =>
+  new Intl.NumberFormat(locale, { style: 'currency', currency: 'BRL' }).format(cents / 100)
 
 export function totals(cart: Cart, modality: Modality) {
   const items = menu.reduce((count, { id }) => count + (cart[id] ?? 0), 0)
@@ -53,9 +54,10 @@ export function changeCart(cart: Cart, id: Product['id'], delta: 1 | -1): Cart {
 }
 
 export function startOrder(address: Address | '', cart: Cart, modality: Modality, consent: boolean): Order | null {
+  if (Object.values(cart).some(quantity => !Number.isInteger(quantity) || quantity < 0)) return null
   const { items } = totals(cart, modality)
   if (!address || !consent || items < 1 || items > maxItems || (modality === 'drone' && !addresses[address].eligible)) return null
-  return { stage: 'confirmed', modality, recovery: 'none' }
+  return { stage: 'confirmed', modality, recovery: 'none', financial: 'simulated' }
 }
 
 export type OrderEvent = 'advance' | 'interrupt' | 'fallback' | 'cancel' | 'refund' | 'receive'
@@ -64,9 +66,9 @@ export function canFallback(order: Order) {
 }
 
 export function updateOrder(order: Order, event: OrderEvent): Order {
-  if (event === 'refund' && order.recovery === 'cancelled') return { ...order, recovery: 'refunded' }
+  if (event === 'refund' && order.financial === 'refund_pending') return { ...order, financial: 'refunded' }
   if (event === 'fallback' && canFallback(order)) return { ...order, modality: 'ground', recovery: 'none', stage: 'confirmed' }
-  if (event === 'cancel' && order.recovery === 'interrupted') return { ...order, recovery: 'cancelled' }
+  if (event === 'cancel' && order.recovery === 'interrupted') return { ...order, recovery: 'cancelled', financial: 'refund_pending' }
   if (order.recovery !== 'none' || order.stage === 'delivered') return order
   if (event === 'interrupt' && order.modality === 'drone') return { ...order, recovery: 'interrupted' }
   if (event === 'receive' && order.stage === 'awaiting_receipt') return { ...order, stage: 'delivered' }
