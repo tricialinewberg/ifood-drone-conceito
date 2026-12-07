@@ -12,23 +12,31 @@ function Hub() {
   const { t } = useLanguage()
   const [confirm, setConfirm] = useState(false)
   const [feedback, setFeedback] = useState<'done' | 'error'>()
-  const links = [
-    ['consumer', 'Consumer App', t('Monte um pedido, acompanhe a rota e confirme o recebimento.', 'Place an order, follow its route and confirm receipt.'), ShoppingBag],
-    ['restaurant', 'Restaurant Partner Portal', t('Prepare o pedido, valide a carga e disponibilize a coleta.', 'Prepare the order, validate the package and make it available for pickup.'), Store],
-    ['operations', 'Drone Operations Center', t('Registre a coleta, o progresso e a resolução de ocorrências.', 'Record pickup, progress and incident recovery.'), Drone],
-    ['design', 'Design System', t('Explore tokens e componentes aplicados nas interfaces.', 'Explore tokens and components used in the interfaces.'), Grid2X2],
-    ['case', 'Case Study', t('Veja as decisões de produto, serviço e implementação.', 'Read the product, service and implementation decisions.'), BookOpen],
+  const roles = [
+    ['consumer', '01', 'Consumer App', t('Faça seu pedido', 'Place your order'), t('Escolha os produtos, confirme a entrega aérea e acompanhe até o recebimento.', 'Choose products, confirm aerial delivery and track it until receipt.'), ShoppingBag],
+    ['restaurant', '02', 'Restaurant Partner Portal', t('Prepare e disponibilize', 'Prepare and stage'), t('Gerencie o pedido, valide a embalagem e disponibilize a carga na estação.', 'Manage the order, validate packaging and stage the package.'), Store],
+    ['operations', '03', 'Drone Operations Center', t('Coordene a entrega', 'Coordinate delivery'), t('Registre eventos simulados de coleta, transporte, liberação e recuperação.', 'Record simulated pickup, transit, release and recovery events.'), Drone],
   ] as const
   return <>
-    <section className="eco-hero">
-      <div><p className="eco-kicker">{t('Conceito independente · Tricia Linewberg', 'Independent concept · Tricia Linewberg')}</p>
-        <h1>Direct Drone Delivery</h1><p>{t('Do restaurante ao consumidor. Experimente o mesmo pedido pelas três perspectivas do serviço.', 'Restaurant to consumer. Follow the same order through all three service perspectives.')}</p>
-        <a className="eco-primary" href="#guia">{t('Seguir demonstração', 'Follow the demo')} <ArrowRight /></a></div>
+    <section className="eco-hero eco-launch-hero">
+      <div><p className="eco-kicker">{t('PRODUCT DESIGN · CONCEITO INDEPENDENTE', 'PRODUCT DESIGN · INDEPENDENT CONCEPT')}</p>
+        <h1>Direct Drone Delivery</h1><p>{t('Do restaurante a um ponto de recebimento elegível, pelo ar. Conheça um conceito de serviço conectado por três experiências e um único pedido.', 'From restaurant to an eligible receiving point, by air. Explore a service concept connecting three experiences through one order.')}</p>
+        <div className="eco-launch-actions"><a className="eco-primary" href="/?demo=consumer">{t('Iniciar experiência', 'Start experience')} <ArrowRight /></a>
+        <a className="eco-launch-secondary" href="#guia">{t('Como testar', 'How to explore')}</a></div>
+        <small>{t('Por Tricia Linewberg · Sem pagamentos ou voos reais', 'By Tricia Linewberg · No real payments or flights')}</small></div>
       <img src="/portfolio/cover.webp" alt="" />
     </section>
-    <section className="eco-section"><h2>{t('Experimente o ecossistema', 'Explore the ecosystem')}</h2>
-      <div className="eco-entry-grid">{links.map(([route, title, description, Icon]) =>
-        <a className="eco-panel eco-entry" key={route} href={`/?demo=${route}`}><Icon /><h3>{title}</h3><p>{description}</p></a>)}</div>
+    <section className="eco-launch-flow" aria-label={t('Fluxo de entrega direta', 'Direct delivery flow')}>
+      {roles.map(([route, number, title, , , Icon]) => <a key={route} href={`/?demo=${route}`}><Icon /><span><small>{number}</small><strong>{title}</strong></span><ArrowRight /></a>)}
+    </section>
+    <section className="eco-section"><div className="eco-launch-heading"><p className="eco-kicker">{t('TRÊS PERSPECTIVAS · UM PEDIDO', 'THREE PERSPECTIVES · ONE ORDER')}</p><h2>{t('Escolha sua experiência', 'Choose your experience')}</h2><p>{t('As três interfaces compartilham os mesmos dados simulados neste navegador.', 'All three interfaces share the same simulated data in this browser.')}</p></div>
+      <div className="eco-entry-grid eco-role-grid">{roles.map(([route, number, title, subtitle, description, Icon]) =>
+        <a className="eco-panel eco-entry eco-role-card" key={route} href={`/?demo=${route}`}><div className="eco-role-top"><Icon /><span>{number} / 03</span></div><img src={`/portfolio/${route}.webp`} alt="" loading="lazy" width={900} height={600} /><div className="eco-role-copy"><p className="eco-kicker">{title}</p><h3>{subtitle}</h3><p>{description}</p><span className="eco-role-cta">{t('Abrir experiência', 'Open experience')} <ArrowRight /></span></div></a>)}</div>
+    </section>
+    <section className="eco-section"><h2>{t('Por trás do produto', 'Behind the product')}</h2>
+      <div className="eco-entry-grid eco-resource-grid"><a className="eco-panel eco-entry" href="/?demo=case"><BookOpen /><h3>Case Study</h3><p>{t('Estratégia, decisões de design e evidências de validação.', 'Strategy, design decisions and validation evidence.')}</p></a>
+      <a className="eco-panel eco-entry" href="https://www.figma.com/design/m3vodx4bw6YMFY6prJYRWi"><Grid2X2 /><h3>Figma</h3><p>{t('Arquivo de design em construção.', 'Design file in progress.')}</p></a>
+      <a className="eco-panel eco-entry" href="/?demo=design"><Grid2X2 /><h3>{t('Biblioteca web', 'Web library')}</h3><p>{t('Tokens e componentes implementados em React.', 'Tokens and components implemented in React.')}</p></a></div>
     </section>
     <section className="eco-panel eco-section" id="guia"><h2>{t('Demonstração guiada', 'Guided demo')}</h2>
       <ol className="eco-guide">
